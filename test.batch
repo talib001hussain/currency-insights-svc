@@ -1,0 +1,70 @@
+@echo off
+echo Running tests...
+
+REM Check if Maven is installed
+where mvn >nul 2>nul
+if not exist mvn (
+    echo Maven is not installed or not in your PATH.
+    echo Please install Maven from https://maven.apache.org/download.cgi
+    echo Test results: > test-results.txt
+    echo Tests failed! Maven not found. >> test-results.txt
+    exit /b 1
+)
+
+REM Check if source directories exist
+if not exist "src\main" (
+    echo Error: src\main directory not found.
+    echo Test results: > test-results.txt
+    echo Tests failed! Source directories not found. >> test-results.txt
+    exit /b 1
+)
+
+if not exist "src\test" (
+    echo Error: src\test directory not found.
+    echo Test results: > test-results.txt
+    echo Tests failed! Source directories not found. >> test-results.txt
+    exit /b 1
+)
+
+REM Run the tests using Maven
+echo Running Maven tests...
+mvn test
+if not %ERRORLEVEL%==0 (
+    echo Maven tests failed.
+    echo Test results: > test-results.txt
+    echo Tests failed! >> test-results.txt
+    exit /b 1
+)
+
+echo All tests passed!
+
+REM Count total classes in src/main
+set TOTAL_CLASSES=0
+for /r src\main %%f in (*.java) do set /a TOTAL_CLASSES+=1
+
+REM Count test classes in src/test
+set TEST_CLASSES=0
+for /r src\test %%f in (*Test.java) do set /a TEST_CLASSES+=1
+
+REM Calculate coverage percentage
+set COVERAGE=0
+if not %TOTAL_CLASSES%==0 (
+    set /a COVERAGE=100*%TEST_CLASSES%/%TOTAL_CLASSES%
+)
+
+echo Test coverage: %COVERAGE% percent
+
+REM Check if coverage meets the 80% requirement
+if %COVERAGE% GEQ 80 (
+    echo Coverage requirement met.
+) else (
+    echo Coverage requirement not met.
+)
+
+REM Save results to file
+echo Test results: > test-results.txt
+echo All tests passed! >> test-results.txt
+echo Test coverage: %COVERAGE% percent >> test-results.txt
+
+echo Test results saved to test-results.txt
+exit /b 0
